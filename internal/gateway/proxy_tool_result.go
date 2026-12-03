@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/defenseclaw/defenseclaw/internal/config"
+	"github.com/defenseclaw/defenseclaw/internal/guardrail/bounded"
 )
 
 // Tool results on the /llm proxy (rel-1-0-10 GAP-0171).
@@ -290,10 +291,39 @@ func (g *GuardrailInspector) InspectToolResult(ctx context.Context, tool, conten
 			}
 		}
 	}
+	cfg := proxyJudgeConfig(ctx)
+	wolf := wolfToolResult(ctx, cfg, content)
+	if wolf != nil {
+		if merged != nil {
+			wolf.ScannerSources = appendUniqueStrings(wolf.ScannerSources, merged.ScannerSources...)
+			wolf.Findings = append(append([]string(nil), merged.Findings...), wolf.Findings...)
+			if merged.Reason != "" {
+				wolf.Reason = merged.Reason + "; " + wolf.Reason
+			}
+			wolf.Action = strongerGuardrailAction(merged.Action, wolf.Action)
+			if severityRank[merged.Severity] > severityRank[wolf.Severity] {
+				wolf.Severity = merged.Severity
+			}
+		}
+		merged = wolf
+	}
 	if merged == nil {
 		return allowVerdict("local-pattern")
 	}
-	return g.finalize(ctx, directionToolResult, model, mode, content, merged, merged, nil)
+	verdict := g.finalize(ctx, directionToolResult, model, mode, content, merged, merged, nil)
+	if verdict != nil && wolf != nil {
+		verdict.ScannerSources = appendUniqueStrings(verdict.ScannerSources, "wolf-edge")
+		if wolf.Confidence == 0 && mode != "observe" {
+			connector := firstNonBlank(profileRequestConnector(ctx), cfg.Guardrail.Connector)
+			tier := cascadeBoundedTier(cfg, connector, bounded.TierOf(cfg.HookPolicyTierForConnector(connector)))
+			action := bounded.Unknown(tier).String()
+			if action == guardrailActionConfirm {
+				action = guardrailActionAlert
+			}
+			verdict.Action = strongerGuardrailAction(verdict.Action, action)
+		}
+	}
+	return verdict
 }
 
 // inspectProxyToolResults checks the tool outputs a request carries for the

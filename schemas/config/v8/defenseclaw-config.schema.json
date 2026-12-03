@@ -2624,6 +2624,14 @@
         "detection_strategy_prompt": {
           "$ref": "#/$defs/detectionStrategyOrInherit"
         },
+        "wolf": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean", "default": false},
+            "model_dir": {"type": "string"}
+          }
+        },
         "detection_strategy_completion": {
           "$ref": "#/$defs/detectionStrategyOrInherit"
         },

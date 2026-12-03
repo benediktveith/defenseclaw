@@ -462,6 +462,7 @@ func (a *APIServer) handleInspectToolResponse(w http.ResponseWriter, r *http.Req
 			return
 		}
 		verdict = a.buildVerdict(r.Context(), ruleFindings, "tool_response", false)
+		verdict = a.inspectWolfToolResult(r.Context(), profileRequestConnector(r.Context()), outputStr, verdict)
 
 		// Judge lane (J3-3c/J3-3d): forward the tool output to the LLM judge
 		// for connectors opted into the completion direction via

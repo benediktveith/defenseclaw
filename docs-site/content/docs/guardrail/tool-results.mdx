@@ -62,6 +62,58 @@ On the alert-only agents, the output reaches the model in every pack. `defensecl
 - Desktop notifications cover blocks and pending approvals, not alerts.
 - On a managed install with Cisco AI Defense only, AI Defense receives the conversation, tool messages included.
 
+## Local Wolf Defender Edge
+
+Wolf Defender Edge adds a CPU prompt-injection check to tool results on
+per-user macOS and Linux installs. It is off by default. MCP tool responses
+are eligible when the connector delivers them as tool results.
+
+The gateway looks for an optional Python runtime under
+`<data_dir>/wolf-edge/venv/bin/python`. Install this DefenseClaw checkout and
+the optional runtime packages into that environment. Use the same environment
+to download the pinned model into the gateway's default model directory:
+
+```bash
+WOLF_DIR="$HOME/.defenseclaw/wolf-edge" # Adjust for a custom data_dir.
+python3.13 -m venv "$WOLF_DIR/venv"
+"$WOLF_DIR/venv/bin/python" -m pip install . 'onnxruntime==1.30.0' 'tokenizers==0.23.2' 'numpy==2.5.5'
+"$WOLF_DIR/venv/bin/python" -m defenseclaw.wolf_edge download "$WOLF_DIR/model"
+```
+
+The download uses Hugging Face and verifies each file before publishing it.
+For offline provisioning, copy the same verified file layout to an absolute
+directory and set `model_dir`. The gateway verifies both locally supplied
+and downloaded files. Inference uses only local files.
+
+```yaml
+guardrail:
+  wolf:
+    enabled: true
+    # model_dir: /absolute/path/to/wolf-edge
+```
+
+Restart the gateway after changing this setting. The first eligible result
+starts the worker. Results received while it loads, during a busy scan, or
+after a failed scan receive a `wolf-edge:scan-incomplete` finding. A later result can restart the
+worker after a 30-second cooldown. Existing pack thresholds and mode
+decide how findings are handled.
+
+The pinned Apache-2.0 release is [Wolf Defender Edge at
+`e4d806ad89d1d3f5a41bc7b4c1fa0d0bafb646ba`](https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-edge/tree/e4d806ad89d1d3f5a41bc7b4c1fa0d0bafb646ba).
+The model uses INT8 linear layers and INT4 embeddings. SHA-256 values:
+
+| File | SHA-256 |
+| --- | --- |
+| `onnx/int8_int4_embeddings/model.onnx` | `05bf55cfcb2c858be4f9eae1d4e6b25bc7d8f6cc83c101f380c4ecb603bf5e53` |
+| `tokenizer.json` | `b3f42c219f2199c2c79649d4a8dee96a1868db65f15ab83fc47978a485e1ade3` |
+| `config.json` | `b54f62c233e0215343ad67e8b676e65bc3c5ec4ec603b094555ee532a5792fc7` |
+
+The worker uses ONNX Runtime's CPU provider with two intra-op threads, one
+inter-op thread and an injection threshold of 0.5. A scan accepts up to
+16 KiB and 2,048 tokens including special tokens. It uses one inference
+slot and a 500 ms deadline. Cancellation during inference ends the worker
+process.
+
 ## Next
 
 - [Packs and rules](/docs/guardrail/rules)

@@ -3274,6 +3274,7 @@ class GuardrailConfig:
     original_model: str = ""  # original OpenClaw model (for revert)
     block_message: str = ""  # custom message shown when a request is blocked (empty = default)
     judge: JudgeConfig = field(default_factory=JudgeConfig)
+    wolf: dict[str, Any] = field(default_factory=dict)
     detection_strategy: str = "regex_judge"  # regex_only | regex_judge | judge_first
     detection_strategy_prompt: str = ""  # per-direction override
     detection_strategy_completion: str = ""  # per-direction override
@@ -7869,6 +7870,7 @@ def _merge_guardrail(raw: dict[str, Any] | None, data_dir: str) -> GuardrailConf
         original_model=raw.get("original_model", ""),
         block_message=raw.get("block_message", ""),
         judge=_merge_judge(raw.get("judge")),
+        wolf=raw.get("wolf") or {},
         detection_strategy=raw.get("detection_strategy", "regex_judge"),
         detection_strategy_prompt=raw.get("detection_strategy_prompt", ""),
         detection_strategy_completion=raw.get("detection_strategy_completion", ""),

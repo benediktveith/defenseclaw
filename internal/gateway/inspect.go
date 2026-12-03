@@ -2314,6 +2314,10 @@ func (a *APIServer) inspectMessageContent(ctx context.Context, req *ToolInspectR
 		}
 	}
 
+	if isToolResultDirection(req.Direction) && req.contentScope != ruleContentScopeSource {
+		verdict = a.inspectWolfToolResult(ctx, req.Connector, content, verdict)
+	}
+
 	// Judge lane: forward the content to the LLM judge for connectors
 	// gated on via guardrail.judge.hook_connectors. Runs after the
 	// regex + AID lanes so detection_strategy=regex_judge can skip the

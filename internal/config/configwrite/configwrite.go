@@ -637,7 +637,7 @@ var restartKeys = []string{
 	"observability.local.judge_bodies_path",
 	"gateway",
 	"guardrail.host", "guardrail.port", "guardrail.enabled", "guardrail.connector",
-	"guardrail.scanner_mode", "guardrail.retain_judge_bodies",
+	"guardrail.scanner_mode", "guardrail.wolf", "guardrail.retain_judge_bodies",
 	"guardrail.hook_self_heal", "guardrail.hook_self_heal_debounce_ms",
 	"guardrail.protected_files",
 	// routing: the vLLM Semantic Router settings, plus the keys its container

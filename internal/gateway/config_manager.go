@@ -2576,6 +2576,9 @@ func diffConfigs(oldCfg, newCfg *config.Config) ConfigDiff {
 	if oldCfg.Guardrail.ScannerMode != newCfg.Guardrail.ScannerMode {
 		restart = append(restart, "guardrail.scanner_mode")
 	}
+	if oldCfg.Guardrail.Wolf != newCfg.Guardrail.Wolf {
+		restart = append(restart, "guardrail.wolf")
+	}
 	// The connector set (guardrail.connectors membership and enabled) applies
 	// in-process: the reload re-runs the connector setup and restarts the
 	// install watcher. Secure Client keeps its restart for every connector
@@ -2631,7 +2634,7 @@ func holdRestartRequired(running, next *config.Config, restart []string) *config
 			reload, watcher := held.Gateway.ConfigReload, held.Gateway.Watcher
 			held.Gateway = running.Gateway
 			held.Gateway.ConfigReload, held.Gateway.Watcher = reload, watcher
-		case "guardrail", "guardrail.retain_judge_bodies", "guardrail.scanner_mode", "guardrail.connectors":
+		case "guardrail", "guardrail.retain_judge_bodies", "guardrail.scanner_mode", "guardrail.connectors", "guardrail.wolf":
 			holdGuardrailProcessSettings(&held.Guardrail, running.Guardrail)
 		case "environment", "tenant_id", "workspace_id", "discovery_source":
 			// The OTel resource identity the provider factory captured at start.
@@ -2661,6 +2664,7 @@ func holdRestartRequired(running, next *config.Config, restart []string) *config
 func holdGuardrailProcessSettings(g *config.GuardrailConfig, running config.GuardrailConfig) {
 	g.Host, g.Port, g.Enabled, g.Connector = running.Host, running.Port, running.Enabled, running.Connector
 	g.ScannerMode, g.RetainJudgeBodies = running.ScannerMode, running.RetainJudgeBodies
+	g.Wolf = running.Wolf
 	g.HookSelfHeal, g.HookSelfHealDebounceMs = running.HookSelfHeal, running.HookSelfHealDebounceMs
 }
 

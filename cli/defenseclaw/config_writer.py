@@ -112,6 +112,7 @@ RESTART_KEYS = (
     "guardrail.enabled",
     "guardrail.connector",
     "guardrail.scanner_mode",
+    "guardrail.wolf",
     "guardrail.retain_judge_bodies",
     "guardrail.hook_self_heal",
     "guardrail.hook_self_heal_debounce_ms",

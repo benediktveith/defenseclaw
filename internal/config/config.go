@@ -1798,7 +1798,14 @@ const DefaultMaxBodyValues = 400000
 // DefaultHistorySeenMax is the default of guardrail.history_seen_max.
 const DefaultHistorySeenMax = 2048
 
+type WolfEdgeConfig struct {
+	Enabled  bool   `mapstructure:"enabled" yaml:"enabled,omitempty"`
+	ModelDir string `mapstructure:"model_dir" yaml:"model_dir,omitempty"`
+}
+
 type GuardrailConfig struct {
+	Wolf WolfEdgeConfig `mapstructure:"wolf" yaml:"wolf,omitempty"`
+
 	Enabled     bool   `mapstructure:"enabled"              yaml:"enabled"`
 	Mode        string `mapstructure:"mode"                 yaml:"mode"`
 	ScannerMode string `mapstructure:"scanner_mode"         yaml:"scanner_mode"`
